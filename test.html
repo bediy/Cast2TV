@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cast2TV 扩展程序测试页面</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .test-button {
+            background: #1976d2;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .test-button:hover {
+            background: #1565c0;
+        }
+        .log-area {
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .status.success {
+            background: #e8f5e8;
+            color: #2e7d32;
+        }
+        .status.error {
+            background: #ffebee;
+            color: #c62828;
+        }
+    </style>
+</head>
+<body>
+    <h1>Cast2TV 扩展程序测试页面</h1>
+    
+    <div class="test-section">
+        <h2>扩展程序状态检查</h2>
+        <button class="test-button" onclick="checkExtension()">检查扩展程序</button>
+        <div id="extension-status"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>媒体会话模拟</h2>
+        <button class="test-button" onclick="createMediaSession()">创建媒体会话</button>
+        <button class="test-button" onclick="updateMediaMetadata()">更新媒体信息</button>
+        <button class="test-button" onclick="clearMediaSession()">清除媒体会话</button>
+        <div id="media-status"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>控制台日志</h2>
+        <button class="test-button" onclick="clearLog()">清除日志</button>
+        <div id="log" class="log-area"></div>
+    </div>
+
+    <script>
+        let logElement = document.getElementById('log');
+        
+        function log(message) {
+            const timestamp = new Date().toLocaleTimeString();
+            logElement.textContent += `[${timestamp}] ${message}\n`;
+            logElement.scrollTop = logElement.scrollHeight;
+            console.log(message);
+        }
+        
+        function clearLog() {
+            logElement.textContent = '';
+        }
+        
+        function showStatus(elementId, message, isSuccess = true) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `<div class="status ${isSuccess ? 'success' : 'error'}">${message}</div>`;
+        }
+        
+        function checkExtension() {
+            log('检查扩展程序状态...');
+            
+            if (typeof chrome !== 'undefined' && chrome.runtime) {
+                log('Chrome扩展API可用');
+                showStatus('extension-status', 'Chrome扩展API可用', true);
+                
+                // 检查扩展程序ID
+                if (chrome.runtime.id) {
+                    log(`扩展程序ID: ${chrome.runtime.id}`);
+                } else {
+                    log('无法获取扩展程序ID');
+                }
+            } else {
+                log('Chrome扩展API不可用');
+                showStatus('extension-status', 'Chrome扩展API不可用', false);
+            }
+        }
+        
+        function createMediaSession() {
+            log('创建媒体会话...');
+            
+            if ('mediaSession' in navigator) {
+                navigator.mediaSession.metadata = new MediaMetadata({
+                    title: '测试歌曲',
+                    artist: '测试艺术家',
+                    album: '测试专辑',
+                    artwork: [
+                        { src: 'https://via.placeholder.com/96x96', sizes: '96x96', type: 'image/png' },
+                        { src: 'https://via.placeholder.com/128x128', sizes: '128x128', type: 'image/png' },
+                        { src: 'https://via.placeholder.com/192x192', sizes: '192x192', type: 'image/png' },
+                        { src: 'https://via.placeholder.com/256x256', sizes: '256x256', type: 'image/png' }
+                    ]
+                });
+                
+                navigator.mediaSession.setActionHandler('play', () => {
+                    log('播放按钮被点击');
+                });
+                
+                navigator.mediaSession.setActionHandler('pause', () => {
+                    log('暂停按钮被点击');
+                });
+                
+                navigator.mediaSession.setActionHandler('previoustrack', () => {
+                    log('上一首按钮被点击');
+                });
+                
+                navigator.mediaSession.setActionHandler('nexttrack', () => {
+                    log('下一首按钮被点击');
+                });
+                
+                log('媒体会话已创建');
+                showStatus('media-status', '媒体会话已创建', true);
+            } else {
+                log('Media Session API不支持');
+                showStatus('media-status', 'Media Session API不支持', false);
+            }
+        }
+        
+        function updateMediaMetadata() {
+            log('更新媒体信息...');
+            
+            if ('mediaSession' in navigator) {
+                navigator.mediaSession.metadata = new MediaMetadata({
+                    title: '更新后的歌曲',
+                    artist: '更新后的艺术家',
+                    album: '更新后的专辑',
+                    artwork: [
+                        { src: 'https://via.placeholder.com/96x96/ff0000', sizes: '96x96', type: 'image/png' }
+                    ]
+                });
+                
+                log('媒体信息已更新');
+                showStatus('media-status', '媒体信息已更新', true);
+            } else {
+                log('Media Session API不支持');
+                showStatus('media-status', 'Media Session API不支持', false);
+            }
+        }
+        
+        function clearMediaSession() {
+            log('清除媒体会话...');
+            
+            if ('mediaSession' in navigator) {
+                navigator.mediaSession.metadata = null;
+                navigator.mediaSession.setActionHandler('play', null);
+                navigator.mediaSession.setActionHandler('pause', null);
+                navigator.mediaSession.setActionHandler('previoustrack', null);
+                navigator.mediaSession.setActionHandler('nexttrack', null);
+                
+                log('媒体会话已清除');
+                showStatus('media-status', '媒体会话已清除', true);
+            } else {
+                log('Media Session API不支持');
+                showStatus('media-status', 'Media Session API不支持', false);
+            }
+        }
+        
+        // 页面加载时自动检查扩展程序
+        window.addEventListener('load', () => {
+            log('测试页面已加载');
+            checkExtension();
+        });
+    </script>
+</body>
+</html>

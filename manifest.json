@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "Cast2TV",
+  "version": "0.0.1",
+  "description": "基于Media Session API的媒体控制中心，模仿Chrome媒体控制中心样式",
+  
+  "permissions": [
+    "storage",
+    "tabs",
+    "activeTab"
+  ],
+  
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  
+  "background": {
+    "service_worker": "background.js"
+  },
+  
+  "content_scripts": [{
+    "matches": ["<all_urls>"],
+    "js": ["content.js"],
+    "run_at": "document_start"
+  }],
+  
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Cast2TV媒体控制"
+  },
+  
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
